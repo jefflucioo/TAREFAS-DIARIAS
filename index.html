@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delegacao Diaria</title>
+    <style>
+      :root {
+        --bg: #f2efe8;
+        --ink: #1b1a18;
+        --muted: #5f5a50;
+        --accent: #d6611b;
+        --accent-2: #2f6f65;
+        --overdue: #b42318;
+        --urgent: #f97316;
+        --soon: #d9a400;
+        --today: #2f6f65;
+        --later: #3b6ea5;
+        --none: #9a948a;
+        --card: #fbfaf7;
+        --line: #d7d2c7;
+        --shadow: 0 16px 40px rgba(27, 26, 24, 0.12);
+        --radius: 18px;
+        --pad: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        color: var(--ink);
+        background: radial-gradient(1200px 600px at 10% -10%, #ffe0c2, transparent),
+          radial-gradient(900px 500px at 100% 20%, #cfe8e2, transparent),
+          linear-gradient(160deg, #f7f4ef 0%, #efe7dc 55%, #f4f1ea 100%);
+        min-height: 100vh;
+      }
+
+      header {
+        padding: 28px clamp(20px, 4vw, 60px) 12px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      header::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -80px;
+        width: 240px;
+        height: 240px;
+        background: conic-gradient(from 120deg, #f0b37f, #e8805a, #f5c4a1);
+        opacity: 0.6;
+        border-radius: 50%;
+        filter: blur(0.5px);
+      }
+
+      .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 4vw, 52px);
+        letter-spacing: 0.5px;
+      }
+
+      .subtitle {
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 24px;
+        padding: 12px clamp(20px, 4vw, 60px) 40px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: clamp(16px, 2vw, 24px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card h2 {
+        margin: 0 0 16px;
+        font-size: 22px;
+      }
+
+      .focus-banner {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        background: linear-gradient(120deg, #f8d2b4, #fef2e7);
+      }
+
+      .focus-banner strong {
+        font-size: 18px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .row {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+
+      label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        background: #fff;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        font-size: 14px;
+      }
+
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(214, 97, 27, 0.35);
+      }
+
+      .ghost {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .filter-bar {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        margin-bottom: 12px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+        font-size: 12px;
+      }
+
+      .legend-item {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .task-item {
+        border: 1px solid var(--line);
+        border-left: 6px solid transparent;
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: #fff;
+        display: grid;
+        gap: 8px;
+        position: relative;
+        animation: rise 0.5s ease;
+      }
+
+      .task-item.due-overdue {
+        border-left-color: var(--overdue);
+        background: #fff1ef;
+      }
+
+      .task-item.due-urgent {
+        border-left-color: var(--urgent);
+        background: #fff2e8;
+      }
+
+      .task-item.due-soon {
+        border-left-color: var(--soon);
+        background: #fff8e1;
+      }
+
+      .task-item.due-today {
+        border-left-color: var(--today);
+        background: #eef7f4;
+      }
+
+      .task-item.due-later {
+        border-left-color: var(--later);
+        background: #edf3fb;
+      }
+
+      .task-item.due-none {
+        border-left-color: var(--none);
+        background: #f6f4f0;
+      }
+
+      .task-item header {
+        padding: 0;
+      }
+
+      .task-title {
+        font-size: 16px;
+        margin: 0;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f5efe6;
+        border: 1px solid #e9e1d7;
+      }
+
+      .chip.accent {
+        background: #ffe9d6;
+        border-color: #f1c7a6;
+        color: #9a3c0b;
+      }
+
+      .chip.open {
+        background: #edf3fb;
+        border-color: #c7d9ee;
+        color: #2e4f78;
+      }
+
+      .chip.done {
+        background: #dff1ed;
+        border-color: #b6dcd3;
+        color: #1e5a50;
+      }
+
+      .chip.due {
+        border-color: transparent;
+        color: #fff;
+      }
+
+      .due-overdue {
+        background: var(--overdue);
+      }
+
+      .due-urgent {
+        background: var(--urgent);
+      }
+
+      .due-soon {
+        background: var(--soon);
+      }
+
+      .due-today {
+        background: var(--today);
+      }
+
+      .due-later {
+        background: var(--later);
+      }
+
+      .due-none {
+        background: var(--none);
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .task-actions button {
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+      }
+
+      .timeline-item {
+        border-left: 3px solid var(--accent-2);
+        padding-left: 12px;
+      }
+
+      .timeline-item strong {
+        display: block;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent-2);
+      }
+
+      .stats {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+
+      .stat {
+        background: #f8f4ef;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .stat strong {
+        font-size: 22px;
+      }
+
+      .empty-state {
+        padding: 18px;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .fade-in {
+        animation: fade 0.7s ease both;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-row">
+        <div>
+          <div class="subtitle">Delegacao diaria</div>
+          <h1>Painel de tarefas do dia</h1>
+        </div>
+        <div class="status">
+          <span class="status-dot"></span>
+          <span id="todayLabel">Atualizando...</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card fade-in">
+        <h2>Delegar agora</h2>
+        <div class="focus-banner">
+          <strong>Prioridade clara evita retrabalho.</strong>
+          <span>Defina dono, prazo e contexto em uma unica captura.</span>
+        </div>
+        <form id="taskForm" class="grid" autocomplete="off">
+          <div class="row">
+            <div class="grid">
+              <label for="title">Tarefa</label>
+              <input id="title" name="title" placeholder="Ex: Revisar relatorio de vendas" required />
+            </div>
+            <div class="grid">
+              <label for="assignee">Responsavel</label>
+              <input id="assignee" name="assignee" placeholder="Nome ou equipe" required />
+            </div>
+          </div>
+          <div class="row">
+            <div class="grid">
+              <label for="priority">Prioridade</label>
+              <select id="priority" name="priority">
+                <option value="Alta">Alta</option>
+                <option value="Media" selected>Media</option>
+                <option value="Baixa">Baixa</option>
+              </select>
+            </div>
+            <div class="grid">
+              <label for="time">Horario</label>
+              <input id="time" name="time" type="time" />
+            </div>
+            <div class="grid">
+              <label for="deadline">Prazo</label>
+              <input id="deadline" name="deadline" type="date" />
+            </div>
+          </div>
+          <div class="grid">
+            <label for="notes">Contexto</label>
+            <textarea id="notes" name="notes" placeholder="Links, detalhes ou dependencias"></textarea>
+          </div>
+          <div class="row">
+            <button type="submit">Adicionar tarefa</button>
+            <button type="button" class="ghost" id="clearDone">Limpar concluidas</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card fade-in">
+        <h2>Resumo rapido</h2>
+        <div class="stats" id="stats">
+          <div class="stat">
+            <div>Total</div>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat">
+            <div>Em andamento</div>
+            <strong id="statActive">0</strong>
+          </div>
+          <div class="stat">
+            <div>Concluidas</div>
+            <strong id="statDone">0</strong>
+          </div>
+        </div>
+        <div class="muted" id="statsLabel">Baseado nos filtros atuais.</div>
+        <h2 style="margin-top: 20px;">Linha do tempo</h2>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <section class="card fade-in">
+        <h2>Tarefas delegadas</h2>
+        <div class="filter-bar">
+          <div class="grid">
+            <label for="filterAssignee">Responsavel</label>
+            <select id="filterAssignee">
+              <option value="all">Todos</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="all">Todas</option>
+              <option value="open">Abertas</option>
+              <option value="done">Concluidas</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label for="filterText">Busca</label>
+            <input id="filterText" placeholder="Procure por palavra-chave" />
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item due-overdue">Atrasada</span>
+          <span class="legend-item due-urgent">Ate 2h</span>
+          <span class="legend-item due-soon">Ate 8h</span>
+          <span class="legend-item due-today">Hoje</span>
+          <span class="legend-item due-later">Em dias</span>
+          <span class="legend-item due-none">Sem prazo</span>
+        </div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+          Nenhuma tarefa encontrada para os filtros atuais.
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("taskForm");
+      const taskList = document.getElementById("taskList");
+      const timeline = document.getElementById("timeline");
+      const statTotal = document.getElementById("statTotal");
+      const statActive = document.getElementById("statActive");
+      const statDone = document.getElementById("statDone");
+      const todayLabel = document.getElementById("todayLabel");
+      const clearDone = document.getElementById("clearDone");
+      const filterAssignee = document.getElementById("filterAssignee");
+      const filterStatus = document.getElementById("filterStatus");
+      const filterText = document.getElementById("filterText");
+      const statsLabel = document.getElementById("statsLabel");
+      const emptyState = document.getElementById("emptyState");
+
+      const storageKey = "delegacao-diaria";
+      const defaultTasks = [
+        {
+          title: "Confirmar checklist do plantao",
+          assignee: "Lia",
+          priority: "Alta",
+          time: "09:30",
+          deadline: "",
+          notes: "Verificar pendencias do dia anterior.",
+          status: "Em andamento",
+          createdAt: new Date().toISOString()
+        },
+        {
+          title: "Atualizar painel de indicadores",
+          assignee: "Time de dados",
+          priority: "Media",
+          time: "14:00",
+          deadline: "",
+          notes: "Focar no indicador de atendimento.",
+          status: "Aberta",
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      function formatToday() {
+        const now = new Date();
+        const options = { weekday: "long", day: "2-digit", month: "long" };
+        return now.toLocaleDateString("pt-BR", options);
+      }
+
+      function loadTasks() {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) {
+          localStorage.setItem(storageKey, JSON.stringify(defaultTasks));
+          return defaultTasks;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveTasks(tasks) {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+      }
+
+      function getDueDate(task) {
+        if (task.deadline) {
+          const time = task.time || "18:00";
+          const due = new Date(`${task.deadline}T${time}`);
+          return Number.isNaN(due.getTime()) ? null : due;
+        }
+        if (task.time) {
+          const today = new Date();
+          const date = today.toISOString().split("T")[0];
+          const due = new Date(`${date}T${task.time}`);
+          return Number.isNaN(due.getTime()) ? null : due;
+        }
+        return null;
+      }
+
+      function getDueInfo(task) {
+        const due = getDueDate(task);
+        if (!due) {
+          return { label: "Sem prazo", className: "due-none" };
+        }
+
+        const diffHours = (due - new Date()) / 36e5;
+        if (diffHours < 0) {
+          return { label: "Atrasada", className: "due-overdue" };
+        }
+        if (diffHours <= 2) {
+          return { label: "Ate 2h", className: "due-urgent" };
+        }
+        if (diffHours <= 8) {
+          return { label: "Ate 8h", className: "due-soon" };
+        }
+        if (diffHours <= 24) {
+          return { label: "Hoje", className: "due-today" };
+        }
+
+        const days = Math.ceil(diffHours / 24);
+        return { label: `Em ${days}d`, className: "due-later" };
+      }
+
+      function isDone(status) {
+        return status === "Concluida";
+      }
+
+      function updateAssigneeFilter(tasks) {
+        const current = filterAssignee.value;
+        const unique = Array.from(new Set(tasks.map((task) => task.assignee))).sort();
+        filterAssignee.innerHTML = `<option value="all">Todos</option>`;
+        unique.forEach((name) => {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name;
+          filterAssignee.appendChild(option);
+        });
+        filterAssignee.value = unique.includes(current) ? current : "all";
+      }
+
+      function getFilteredTasks(tasks) {
+        let filtered = [...tasks];
+        const assignee = filterAssignee.value;
+        const status = filterStatus.value;
+        const query = filterText.value.trim().toLowerCase();
+
+        if (assignee !== "all") {
+          filtered = filtered.filter((task) => task.assignee === assignee);
+        }
+        if (status !== "all") {
+          filtered = filtered.filter((task) =>
+            status === "done" ? isDone(task.status) : !isDone(task.status)
+          );
+        }
+        if (query) {
+          filtered = filtered.filter((task) => {
+            const haystack = `${task.title} ${task.notes} ${task.assignee}`.toLowerCase();
+            return haystack.includes(query);
+          });
+        }
+
+        return filtered;
+      }
+
+      function sortByDue(tasks) {
+        return [...tasks].sort((a, b) => {
+          const dueA = getDueDate(a);
+          const dueB = getDueDate(b);
+          if (!dueA && !dueB) return 0;
+          if (!dueA) return 1;
+          if (!dueB) return -1;
+          return dueA - dueB;
+        });
+      }
+
+      function renderTasks() {
+        const tasks = loadTasks();
+        updateAssigneeFilter(tasks);
+        const filtered = getFilteredTasks(tasks);
+        taskList.innerHTML = "";
+        timeline.innerHTML = "";
+
+        if (filtered.length === 0) {
+          emptyState.style.display = "block";
+        } else {
+          emptyState.style.display = "none";
+        }
+
+        filtered.forEach((task, index) => {
+          const dueInfo = getDueInfo(task);
+          const item = document.createElement("li");
+          item.className = `task-item ${dueInfo.className}`;
+
+          const header = document.createElement("header");
+          const title = document.createElement("h3");
+          title.className = "task-title";
+          title.textContent = task.title;
+          header.appendChild(title);
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const statusClass = isDone(task.status) ? "done" : "open";
+          meta.innerHTML = `
+            <span class="chip">${task.assignee}</span>
+            <span class="chip accent">${task.priority}</span>
+            <span class="chip ${statusClass}">${task.status}</span>
+            <span class="chip due ${dueInfo.className}">${dueInfo.label}</span>
+            ${task.time ? `<span class="chip">${task.time}</span>` : ""}
+            ${task.deadline ? `<span class="chip">Prazo: ${task.deadline}</span>` : ""}
+          `;
+
+          const notes = document.createElement("div");
+          notes.textContent = task.notes || "Sem contexto adicional.";
+          notes.style.color = "var(--muted)";
+          notes.style.fontSize = "13px";
+
+          const actions = document.createElement("div");
+          actions.className = "task-actions";
+
+          const toggle = document.createElement("button");
+          toggle.textContent = task.status === "Concluida" ? "Reabrir" : "Concluir";
+          toggle.addEventListener("click", () => toggleStatus(task));
+
+          const remove = document.createElement("button");
+          remove.textContent = "Remover";
+          remove.className = "ghost";
+          remove.addEventListener("click", () => removeTask(task));
+
+          actions.appendChild(toggle);
+          actions.appendChild(remove);
+
+          item.appendChild(header);
+          item.appendChild(meta);
+          item.appendChild(notes);
+          item.appendChild(actions);
+          taskList.appendChild(item);
+        });
+
+        const ordered = sortByDue(filtered).slice(0, 6);
+        ordered.forEach((task) => {
+          const dueInfo = getDueInfo(task);
+          const timelineItem = document.createElement("div");
+          timelineItem.className = "timeline-item";
+          timelineItem.innerHTML = `
+            <strong>${task.title}</strong>
+            <span>${task.assignee} ${task.time ? "as " + task.time : ""} - ${dueInfo.label}</span>
+          `;
+          timeline.appendChild(timelineItem);
+        });
+
+        updateStats(filtered);
+      }
+
+      function updateStats(tasks) {
+        const total = tasks.length;
+        const done = tasks.filter((t) => isDone(t.status)).length;
+        statTotal.textContent = total;
+        statDone.textContent = done;
+        statActive.textContent = total - done;
+
+        const hasFilters =
+          filterAssignee.value !== "all" ||
+          filterStatus.value !== "all" ||
+          filterText.value.trim() !== "";
+        statsLabel.textContent = hasFilters
+          ? "Baseado nos filtros atuais."
+          : "Visao geral do dia.";
+      }
+
+      function toggleStatus(taskToToggle) {
+        const tasks = loadTasks();
+        const task = tasks.find((t) => t.createdAt === taskToToggle.createdAt);
+        if (!task) return;
+        task.status = isDone(task.status) ? "Aberta" : "Concluida";
+        saveTasks(tasks);
+        renderTasks();
+      }
+
+      function removeTask(taskToRemove) {
+        const tasks = loadTasks();
+        const next = tasks.filter((t) => t.createdAt !== taskToRemove.createdAt);
+        saveTasks(next);
+        renderTasks();
+      }
+
+      function clearCompleted() {
+        const tasks = loadTasks();
+        const active = tasks.filter((t) => t.status !== "Concluida");
+        saveTasks(active);
+        renderTasks();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const task = {
+          title: data.get("title"),
+          assignee: data.get("assignee"),
+          priority: data.get("priority"),
+          time: data.get("time"),
+          deadline: data.get("deadline"),
+          notes: data.get("notes"),
+          status: "Aberta",
+          createdAt: new Date().toISOString()
+        };
+
+        const tasks = loadTasks();
+        tasks.unshift(task);
+        saveTasks(tasks);
+        form.reset();
+        renderTasks();
+      });
+
+      filterAssignee.addEventListener("change", renderTasks);
+      filterStatus.addEventListener("change", renderTasks);
+      filterText.addEventListener("input", renderTasks);
+      clearDone.addEventListener("click", clearCompleted);
+
+      todayLabel.textContent = formatToday();
+      renderTasks();
+    </script>
+  </body>
+</html>
